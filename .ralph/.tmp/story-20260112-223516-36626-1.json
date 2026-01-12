@@ -1,7 +1,7 @@
 {
   "ok": true,
   "total": 5,
-  "remaining": 3,
-  "id": "US-003",
-  "title": "As a developer, I can handle errors consistently (network errors, auth errors, API errors)."
+  "remaining": 2,
+  "id": "US-004",
+  "title": "As a developer, I can configure timeouts, retries, and base URLs."
 }

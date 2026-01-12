@@ -6,7 +6,11 @@ export {
   TinybirdNetworkError,
   TinybirdValidationError
 } from "./errors/index.js";
-export type { TinybirdClientOptions } from "./types/client.js";
+export type {
+  TinybirdClientOptions,
+  TinybirdRequestOptions,
+  TinybirdRetryOptions
+} from "./types/client.js";
 export type {
   EventData,
   EventPayload,

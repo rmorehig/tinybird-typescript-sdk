@@ -1,3 +1,5 @@
+import type { TinybirdRequestOptions } from "./client.js";
+
 export type EventData = Record<string, unknown>;
 
 export interface EventPayload {
@@ -5,7 +7,7 @@ export interface EventPayload {
   data: EventData;
 }
 
-export interface EventSendOptions {
+export interface EventSendOptions extends TinybirdRequestOptions {
   wait?: boolean;
   headers?: Record<string, string>;
   query?: Record<string, string | number | boolean>;

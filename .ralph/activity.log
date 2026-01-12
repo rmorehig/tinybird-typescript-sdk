@@ -1,6 +1,7 @@
 # Activity Log
 
 ## Run Summary
+- 2026-01-12 22:42:39 | run=20260112-223516-36626 | iter=1 | mode=build | story=US-003 | duration=443s | status=success
 - 2026-01-12 22:33:41 | run=20260112-222732-14523 | iter=1 | mode=build | story=US-002 | duration=369s | status=success
 - 2026-01-12 22:26:31 | run=20260112-221553-83261 | iter=1 | mode=build | story=US-001 | duration=638s | status=success
 - 2026-01-12 22:14:40 | run=20260112-221313-78906 | iter=1 | mode=plan | duration=87s | status=success
@@ -36,3 +37,9 @@
 [2026-01-12 22:39:00] Ran npm run test
 [2026-01-12 22:40:25] Ran npm run lint
 [2026-01-12 22:40:41] Updated implementation plan and PRD for US-003
+[2026-01-12 22:42:39] ITERATION 1 end (duration=443s)
+[2026-01-12 22:42:42] ITERATION 2 start (mode=build story=US-004)
+[2026-01-12 22:43:00] Start US-004 work
+[2026-01-12 22:47:47] Implemented configurable timeout/retry/baseUrl in HTTP layer and updated clients/tests/docs
+[2026-01-12 22:50:01] Tests and lint completed for US-004
+[2026-01-12 22:50:27] Updated implementation plan and PRD for US-004

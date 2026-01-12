@@ -4,6 +4,7 @@ import type {
   EndpointRequestOptions,
   EndpointResponseFormat
 } from "../types/endpoints.js";
+import type { TinybirdRetryOptions } from "../types/client.js";
 import {
   TinybirdApiError,
   TinybirdAuthError,
@@ -12,8 +13,12 @@ import {
   getRequestId
 } from "../errors/index.js";
 import type { TinybirdErrorDetails } from "../errors/index.js";
+import {
+  DEFAULT_BASE_URL,
+  requestWithRetry,
+  type HttpRequestOptions
+} from "../http/client.js";
 
-const DEFAULT_BASE_URL = "https://api.tinybird.co";
 
 const buildQuery = (url: URL, query?: EndpointQuery): void => {
   if (!query) {
@@ -87,12 +92,46 @@ const buildHttpError = (
   return new TinybirdApiError(message, details);
 };
 
+const resolveHttpOptions = (
+  options: {
+    timeoutMs: number | undefined;
+    retry: TinybirdRetryOptions | undefined;
+    fetch: typeof fetch | undefined;
+  },
+  overrides?: {
+    timeoutMs?: number;
+    retry?: TinybirdRetryOptions;
+    fetch?: typeof fetch;
+  }
+): HttpRequestOptions => {
+  const timeoutMs = overrides?.timeoutMs ?? options.timeoutMs;
+  const retry = overrides?.retry ?? options.retry;
+  const fetch = overrides?.fetch ?? options.fetch;
+  return {
+    ...(timeoutMs !== undefined ? { timeoutMs } : {}),
+    ...(retry !== undefined ? { retry } : {}),
+    ...(fetch !== undefined ? { fetch } : {})
+  };
+};
+
 export class EndpointClient {
   private readonly token: string;
   private readonly baseUrl: string;
   private readonly name: string;
+  private readonly timeoutMs: number | undefined;
+  private readonly retry: TinybirdRetryOptions | undefined;
+  private readonly fetch: typeof fetch | undefined;
 
-  constructor(token: string, name: string, baseUrl?: string) {
+  constructor(
+    token: string,
+    name: string,
+    options: {
+      baseUrl?: string;
+      timeoutMs?: number;
+      retry?: TinybirdRetryOptions;
+      fetch?: typeof fetch;
+    } = {}
+  ) {
     if (!token || token.trim().length === 0) {
       throw new TinybirdValidationError("Tinybird token must be provided.");
     }
@@ -103,7 +142,10 @@ export class EndpointClient {
 
     this.token = token;
     this.name = name;
-    this.baseUrl = baseUrl ?? DEFAULT_BASE_URL;
+    this.baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
+    this.timeoutMs = options.timeoutMs;
+    this.retry = options.retry;
+    this.fetch = options.fetch;
   }
 
   async get<TResponse = unknown>(
@@ -111,18 +153,28 @@ export class EndpointClient {
     options?: EndpointRequestOptions
   ): Promise<TResponse> {
     const format = options?.format ?? "json";
-    const url = new URL(resolveEndpointPath(this.name, format), this.baseUrl);
+    const url = new URL(
+      resolveEndpointPath(this.name, format),
+      options?.baseUrl ?? this.baseUrl
+    );
     buildQuery(url, query ?? options?.query);
 
     let response: Response;
     try {
-      response = await fetch(url.toString(), {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${this.token}`,
-          ...options?.headers
-        }
-      });
+      response = await requestWithRetry(
+        url.toString(),
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${this.token}`,
+            ...options?.headers
+          }
+        },
+        resolveHttpOptions(
+          { timeoutMs: this.timeoutMs, retry: this.retry, fetch: this.fetch },
+          options
+        )
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown network error";
       throw new TinybirdNetworkError(
@@ -145,7 +197,10 @@ export class EndpointClient {
     options?: EndpointPostOptions
   ): Promise<TResponse> {
     const format = options?.format ?? "json";
-    const url = new URL(resolveEndpointPath(this.name, format), this.baseUrl);
+    const url = new URL(
+      resolveEndpointPath(this.name, format),
+      options?.baseUrl ?? this.baseUrl
+    );
     buildQuery(url, query ?? options?.query);
 
     const { body, headers } = options ?? {};
@@ -155,15 +210,22 @@ export class EndpointClient {
 
     let response: Response;
     try {
-      response = await fetch(url.toString(), {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.token}`,
-          ...(bodyIsJson ? { "Content-Type": "application/json" } : {}),
-          ...headers
+      response = await requestWithRetry(
+        url.toString(),
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${this.token}`,
+            ...(bodyIsJson ? { "Content-Type": "application/json" } : {}),
+            ...headers
+          },
+          body: resolvedBody
         },
-        body: resolvedBody
-      });
+        resolveHttpOptions(
+          { timeoutMs: this.timeoutMs, retry: this.retry, fetch: this.fetch },
+          options
+        )
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown network error";
       throw new TinybirdNetworkError(

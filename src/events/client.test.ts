@@ -114,4 +114,40 @@ describe("EventsClient", () => {
       client.events.send({ event: "page_views", data: { url: "/" } })
     ).rejects.toBeInstanceOf(TinybirdNetworkError);
   });
+
+  it("retries failed requests when configured", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("temporary failure"))
+      .mockResolvedValueOnce(
+        createResponse({ successful_rows: 1, quarantined_rows: 0 })
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = new TinybirdClient({
+      token: "test-token",
+      retry: { retries: 1, backoffMs: 1, maxBackoffMs: 1 }
+    });
+
+    await client.events.send({ event: "page_views", data: { url: "/" } });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("allows per-request base URL overrides", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(createResponse({ successful_rows: 1, quarantined_rows: 0 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = new TinybirdClient({ token: "test-token" });
+
+    await client.events.send(
+      { event: "page_views", data: { url: "/" } },
+      { baseUrl: "https://custom.tinybird.co" }
+    );
+
+    const [url] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toContain("https://custom.tinybird.co/v0/events?name=page_views");
+  });
 });

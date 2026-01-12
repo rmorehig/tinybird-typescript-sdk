@@ -100,3 +100,38 @@ try {
   }
 }
 ```
+
+## Configuration
+
+Defaults:
+- Base URL: `https://api.tinybird.co`
+- Timeout: 10 seconds (set `timeoutMs: 0` to disable)
+- Retries: none
+
+```ts
+import { TinybirdClient } from "tinybird-typescript-sdk";
+
+const client = new TinybirdClient({
+  token: process.env.TINYBIRD_TOKEN ?? "",
+  baseUrl: "https://api.tinybird.co",
+  timeoutMs: 15000,
+  retry: {
+    retries: 2,
+    backoffMs: 200,
+    maxBackoffMs: 2000
+  }
+});
+```
+
+Per-request overrides are available on events and endpoint calls:
+
+```ts
+await client.events.send(
+  { event: "page_views", data: { url: "/" } },
+  { timeoutMs: 5000, retry: { retries: 1 }, baseUrl: "https://custom.tinybird.co" }
+);
+
+await client
+  .endpoint("sales_summary")
+  .get({ date: "2024-01-01" }, { timeoutMs: 3000 });
+```

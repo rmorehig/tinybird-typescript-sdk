@@ -1,8 +1,5 @@
-import type {
-  EventPayload,
-  EventSendOptions,
-  EventsIngestResponse
-} from "../types/events.js";
+import type { EventPayload, EventSendOptions, EventsIngestResponse } from "../types/events.js";
+import type { TinybirdRetryOptions } from "../types/client.js";
 import {
   TinybirdApiError,
   TinybirdAuthError,
@@ -11,9 +8,12 @@ import {
   getRequestId
 } from "../errors/index.js";
 import type { TinybirdErrorDetails } from "../errors/index.js";
+import {
+  DEFAULT_BASE_URL,
+  requestWithRetry,
+  type HttpRequestOptions
+} from "../http/client.js";
 import { assertEventBatch, assertEventPayload } from "./validation.js";
-
-const DEFAULT_BASE_URL = "https://api.tinybird.co";
 
 const buildQuery = (url: URL, query?: Record<string, string | number | boolean>): void => {
   if (!query) {
@@ -75,17 +75,53 @@ const buildHttpError = (
   return new TinybirdApiError(message, details);
 };
 
+const resolveHttpOptions = (
+  options: {
+    timeoutMs: number | undefined;
+    retry: TinybirdRetryOptions | undefined;
+    fetch: typeof fetch | undefined;
+  },
+  overrides?: {
+    timeoutMs?: number;
+    retry?: TinybirdRetryOptions;
+    fetch?: typeof fetch;
+  }
+): HttpRequestOptions => {
+  const timeoutMs = overrides?.timeoutMs ?? options.timeoutMs;
+  const retry = overrides?.retry ?? options.retry;
+  const fetch = overrides?.fetch ?? options.fetch;
+  return {
+    ...(timeoutMs !== undefined ? { timeoutMs } : {}),
+    ...(retry !== undefined ? { retry } : {}),
+    ...(fetch !== undefined ? { fetch } : {})
+  };
+};
+
 export class EventsClient {
   private readonly token: string;
   private readonly baseUrl: string;
+  private readonly timeoutMs: number | undefined;
+  private readonly retry: TinybirdRetryOptions | undefined;
+  private readonly fetch: typeof fetch | undefined;
 
-  constructor(token: string, baseUrl?: string) {
+  constructor(
+    token: string,
+    options: {
+      baseUrl?: string;
+      timeoutMs?: number;
+      retry?: TinybirdRetryOptions;
+      fetch?: typeof fetch;
+    } = {}
+  ) {
     if (!token || token.trim().length === 0) {
       throw new TinybirdValidationError("Tinybird token must be provided.");
     }
 
     this.token = token;
-    this.baseUrl = baseUrl ?? DEFAULT_BASE_URL;
+    this.baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
+    this.timeoutMs = options.timeoutMs;
+    this.retry = options.retry;
+    this.fetch = options.fetch;
   }
 
   async send(
@@ -94,7 +130,7 @@ export class EventsClient {
   ): Promise<EventsIngestResponse> {
     assertEventPayload(payload);
 
-    const url = new URL("/v0/events", this.baseUrl);
+    const url = new URL("/v0/events", options?.baseUrl ?? this.baseUrl);
     url.searchParams.set("name", payload.event);
     if (options?.wait !== undefined) {
       url.searchParams.set("wait", String(options.wait));
@@ -103,15 +139,22 @@ export class EventsClient {
 
     let response: Response;
     try {
-      response = await fetch(url.toString(), {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.token}`,
-          "Content-Type": "application/json",
-          ...options?.headers
+      response = await requestWithRetry(
+        url.toString(),
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${this.token}`,
+            "Content-Type": "application/json",
+            ...options?.headers
+          },
+          body: JSON.stringify(payload.data)
         },
-        body: JSON.stringify(payload.data)
-      });
+        resolveHttpOptions(
+          { timeoutMs: this.timeoutMs, retry: this.retry, fetch: this.fetch },
+          options
+        )
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown network error";
       throw new TinybirdNetworkError(`Network error while calling Events API: ${message}`, {
@@ -139,7 +182,7 @@ export class EventsClient {
       throw new Error("Event batch must include at least one event.");
     }
 
-    const url = new URL("/v0/events", this.baseUrl);
+    const url = new URL("/v0/events", options?.baseUrl ?? this.baseUrl);
     url.searchParams.set("name", first.event);
     if (options?.wait !== undefined) {
       url.searchParams.set("wait", String(options.wait));
@@ -152,15 +195,22 @@ export class EventsClient {
 
     let response: Response;
     try {
-      response = await fetch(url.toString(), {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.token}`,
-          "Content-Type": "application/x-ndjson",
-          ...options?.headers
+      response = await requestWithRetry(
+        url.toString(),
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${this.token}`,
+            "Content-Type": "application/x-ndjson",
+            ...options?.headers
+          },
+          body
         },
-        body
-      });
+        resolveHttpOptions(
+          { timeoutMs: this.timeoutMs, retry: this.retry, fetch: this.fetch },
+          options
+        )
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown network error";
       throw new TinybirdNetworkError(`Network error while calling Events API: ${message}`, {

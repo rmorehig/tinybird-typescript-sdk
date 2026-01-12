@@ -49,18 +49,19 @@
   - Verification: `npm run lint`
 
 ### US-004: As a developer, I can configure timeouts, retries, and base URLs.
-- [ ] Implement core HTTP client configuration and defaults
+- [x] Implement core HTTP client configuration and defaults
   - Scope: create `src/http` module handling base URL, timeout, retry policy, and custom fetch injection
   - Acceptance: client initialization accepts config with sensible defaults and applies per-request overrides
   - Verification: `npm run test`
-- [ ] Confirm base URL defaults and retry behavior against Tinybird docs
+- [x] Confirm base URL defaults and retry behavior against Tinybird docs
   - Scope: document and codify default base URLs for Events and Endpoints APIs; define retry defaults
   - Acceptance: defaults align with documented Tinybird endpoints; open questions resolved in code/docs
   - Verification: `npm run lint`
-- [ ] Add configuration documentation and examples
+- [x] Add configuration documentation and examples
   - Scope: update README or `docs/configuration.md` with timeout/retry/base URL examples
   - Acceptance: docs show how to set timeouts, retries, base URLs, and per-request overrides
   - Verification: `npm run lint`
+  - Notes: defaults set to `https://api.tinybird.co`, 10s timeout, and no retries; retries apply to 408/429/5xx.
 
 ### US-005: As a developer, I can use TypeScript types to ensure payloads and responses are correctly shaped.
 - [ ] Establish TypeScript-first package scaffolding and build outputs

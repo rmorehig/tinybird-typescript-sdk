@@ -101,4 +101,21 @@ describe("EndpointClient", () => {
       TinybirdNetworkError
     );
   });
+
+  it("uses custom base URL from client configuration", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(createJsonResponse({ data: [{ value: 1 }] }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = new TinybirdClient({
+      token: "test-token",
+      baseUrl: "https://custom.tinybird.co"
+    });
+
+    await client.endpoint("metrics").get({ tag: "core" });
+
+    const [url] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toContain("https://custom.tinybird.co/v0/pipes/metrics.json");
+  });
 });
