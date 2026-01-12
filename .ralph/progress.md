@@ -162,3 +162,44 @@ Run summary: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-202601
   - Useful context
     - Tinybird request IDs can be read from response headers when available.
 ---
+## [2026-01-12 22:51:26] - US-004: As a developer, I can configure timeouts, retries, and base URLs.
+Thread: 
+Run: 20260112-223516-36626 (iteration 2)
+Run log: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-223516-36626-iter-2.log
+Run summary: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-223516-36626-iter-2.md
+- Guardrails reviewed: yes
+- No-commit run: false
+- Commit: 7433dcd feat(config): add timeout retry controls
+- Post-commit status: clean
+- Verification:
+  - Command: npm run test -> PASS
+  - Command: npm run lint -> PASS
+- Files changed:
+  - .agents/tasks/prd.md
+  - .ralph/.tmp/prompt-20260112-223516-36626-2.md
+  - .ralph/.tmp/story-20260112-223516-36626-1.json
+  - .ralph/.tmp/story-20260112-223516-36626-1.md
+  - .ralph/.tmp/story-20260112-223516-36626-2.json
+  - .ralph/.tmp/story-20260112-223516-36626-2.md
+  - .ralph/IMPLEMENTATION_PLAN.md
+  - .ralph/activity.log
+  - .ralph/errors.log
+  - .ralph/runs/run-20260112-223516-36626-iter-1.md
+  - README.md
+  - src/client.ts
+  - src/endpoints/client.test.ts
+  - src/endpoints/client.ts
+  - src/events/client.test.ts
+  - src/events/client.ts
+  - src/http/client.ts
+  - src/index.ts
+  - src/types/client.ts
+  - src/types/endpoints.ts
+  - src/types/events.ts
+- What was implemented
+  - Added HTTP request helper with timeout/retry defaults, wired client and per-request configuration, and updated docs/tests.
+- **Learnings for future iterations:**
+  - `exactOptionalPropertyTypes` requires omitting undefined fields in option objects.
+  - Keep retry backoffs tiny in tests to avoid slow runs.
+  - Default timeouts should be documented alongside disable behavior.
+---
