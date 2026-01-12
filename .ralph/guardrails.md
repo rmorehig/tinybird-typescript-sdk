@@ -18,3 +18,7 @@
 
 ## Learned Signs
 
+### Sign: Missing Ralph Helper
+- **Trigger**: When logging activity and `/Users/rafa/tinybird/tinybird-typescript-sdk/ralph` is unavailable
+- **Instruction**: Use `/Users/rafa/tinybird/tinybird-typescript-sdk/.agents/ralph/log-activity.sh` to append to `.ralph/activity.log`
+- **Added after**: Iteration 1 - missing ralph helper script

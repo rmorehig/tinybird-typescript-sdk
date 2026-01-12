@@ -52,3 +52,26 @@ await client.events.send(
   }
 );
 ```
+
+## Query a published endpoint
+
+```ts
+import { TinybirdClient } from "tinybird-typescript-sdk";
+
+const client = new TinybirdClient({
+  token: process.env.TINYBIRD_TOKEN ?? ""
+});
+
+const result = await client
+  .endpoint("sales_summary")
+  .get<{ data: Array<{ total: number }> }>({ date: "2024-01-01" });
+```
+
+## Query with POST and custom format
+
+```ts
+const csv = await client.endpoint("sales_summary").post(
+  { region: "emea" },
+  { format: "csv", body: { min_total: 100 } }
+);
+```

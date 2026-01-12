@@ -21,15 +21,15 @@
   - Verification: `npm run lint`
 
 ### US-002: As a developer, I can query a published endpoint with query parameters and receive JSON results.
-- [ ] Implement endpoint request builder and query parameter serialization
+- [x] Implement endpoint request builder and query parameter serialization
   - Scope: add `src/endpoints` module with `endpoint(name)` builder and parameter handling
   - Acceptance: `client.endpoint("name").get(params)` issues GET requests with query strings and returns parsed JSON
   - Verification: `npm run test`
-- [ ] Support optional POST requests and response format selection
+- [x] Support optional POST requests and response format selection
   - Scope: extend endpoint client to accept method selection and format options
   - Acceptance: POST requests are supported when configured; response format is configurable with JSON default
   - Verification: `npm run test`
-- [ ] Add endpoint querying documentation and examples
+- [x] Add endpoint querying documentation and examples
   - Scope: add usage examples in `README.md` or `docs/endpoints.md`
   - Acceptance: docs include example queries with params and typed response usage
   - Verification: `npm run lint`

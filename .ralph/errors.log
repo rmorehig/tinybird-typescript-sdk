@@ -4,3 +4,5 @@
 
 
 - 2026-01-12: Missing helper /Users/rafa/tinybird/tinybird-typescript-sdk/ralph; used .agents/ralph/log-activity.sh instead.
+[2026-01-12 22:26:31] ITERATION 1 left uncommitted changes; review run summary at /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-221553-83261-iter-1.md
+- 2026-01-12: Missing helper /Users/rafa/tinybird/tinybird-typescript-sdk/ralph; use .agents/ralph/log-activity.sh for activity logging.

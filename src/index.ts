@@ -6,3 +6,9 @@ export type {
   EventSendOptions,
   EventsIngestResponse
 } from "./types/events.js";
+export type {
+  EndpointPostOptions,
+  EndpointQuery,
+  EndpointRequestOptions,
+  EndpointResponseFormat
+} from "./types/endpoints.js";

@@ -1,7 +1,7 @@
 {
   "ok": true,
   "total": 5,
-  "remaining": 5,
-  "id": "US-001",
-  "title": "As a developer, I can send events to Tinybird with an API token and data payload."
+  "remaining": 4,
+  "id": "US-002",
+  "title": "As a developer, I can query a published endpoint with query parameters and receive JSON results."
 }

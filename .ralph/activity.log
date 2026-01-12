@@ -1,6 +1,7 @@
 # Activity Log
 
 ## Run Summary
+- 2026-01-12 22:26:31 | run=20260112-221553-83261 | iter=1 | mode=build | story=US-001 | duration=638s | status=success
 - 2026-01-12 22:14:40 | run=20260112-221313-78906 | iter=1 | mode=plan | duration=87s | status=success
 
 ## Events
@@ -20,3 +21,10 @@
 [2026-01-12 22:25:30] Appended second progress entry for US-001
 [2026-01-12 22:25:44] Re-ran npm run test before progress log commit
 [2026-01-12 22:25:50] Re-ran npm run lint before progress log commit
+[2026-01-12 22:26:31] ITERATION 1 end (duration=638s)
+[2026-01-12 22:27:33] ITERATION 1 start (mode=build story=US-002)
+[2026-01-12 22:28:25] Start US-002 work
+[2026-01-12 22:30:13] Added endpoint client, types, and tests for US-002
+[2026-01-12 22:30:52] Ran npm run test for US-002
+[2026-01-12 22:31:17] Ran npm run lint for US-002
+[2026-01-12 22:31:32] Updated implementation plan and PRD for US-002
