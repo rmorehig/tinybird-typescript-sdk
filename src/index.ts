@@ -1,4 +1,11 @@
 export { TinybirdClient } from "./client.js";
+export {
+  TinybirdApiError,
+  TinybirdAuthError,
+  TinybirdError,
+  TinybirdNetworkError,
+  TinybirdValidationError
+} from "./errors/index.js";
 export type { TinybirdClientOptions } from "./types/client.js";
 export type {
   EventData,

@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TinybirdClient } from "../client.js";
+import {
+  TinybirdAuthError,
+  TinybirdNetworkError,
+  TinybirdValidationError
+} from "../errors/index.js";
 
 const createResponse = (body: unknown, status = 202) =>
   new Response(JSON.stringify(body), {
@@ -79,10 +84,34 @@ describe("EventsClient", () => {
 
     await expect(
       client.events.send({ event: "", data: { url: "/" } })
-    ).rejects.toThrow("Event name must be a non-empty string.");
+    ).rejects.toBeInstanceOf(TinybirdValidationError);
 
     await expect(
       client.events.send({ event: "page_views", data: [] as unknown as object })
-    ).rejects.toThrow("Event data must be a JSON object.");
+    ).rejects.toBeInstanceOf(TinybirdValidationError);
+  });
+
+  it("throws auth errors for unauthorized responses", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(createResponse({ error: "unauthorized" }, 401));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = new TinybirdClient({ token: "test-token" });
+
+    await expect(
+      client.events.send({ event: "page_views", data: { url: "/" } })
+    ).rejects.toBeInstanceOf(TinybirdAuthError);
+  });
+
+  it("wraps network errors consistently", async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error("socket hang up"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = new TinybirdClient({ token: "test-token" });
+
+    await expect(
+      client.events.send({ event: "page_views", data: { url: "/" } })
+    ).rejects.toBeInstanceOf(TinybirdNetworkError);
   });
 });

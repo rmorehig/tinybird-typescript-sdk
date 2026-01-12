@@ -3,6 +3,14 @@ import type {
   EventSendOptions,
   EventsIngestResponse
 } from "../types/events.js";
+import {
+  TinybirdApiError,
+  TinybirdAuthError,
+  TinybirdNetworkError,
+  TinybirdValidationError,
+  getRequestId
+} from "../errors/index.js";
+import type { TinybirdErrorDetails } from "../errors/index.js";
 import { assertEventBatch, assertEventPayload } from "./validation.js";
 
 const DEFAULT_BASE_URL = "https://api.tinybird.co";
@@ -27,8 +35,44 @@ const parseJson = async (response: Response): Promise<unknown> => {
     return JSON.parse(text);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown JSON error";
-    throw new Error(`Failed to parse JSON response: ${message}`);
+    const requestId = getRequestId(response.headers);
+    const details: TinybirdErrorDetails & {
+      status: number;
+      payload: string;
+      cause: unknown;
+    } = {
+      status: response.status,
+      payload: text,
+      cause: error
+    };
+    if (requestId) {
+      details.requestId = requestId;
+    }
+    throw new TinybirdApiError(`Failed to parse JSON response: ${message}`, details);
   }
+};
+
+const buildHttpError = (
+  response: Response,
+  payload: unknown,
+  context: string
+): TinybirdApiError | TinybirdAuthError => {
+  const status = response.status;
+  const requestId = getRequestId(response.headers);
+  const message = `${context} error (${status}).`;
+  const details: { status: number; payload?: unknown; requestId?: string } = {
+    status
+  };
+  if (payload !== undefined) {
+    details.payload = payload;
+  }
+  if (requestId) {
+    details.requestId = requestId;
+  }
+  if (status === 401 || status === 403) {
+    return new TinybirdAuthError(`${context} authentication failed (${status}).`, details);
+  }
+  return new TinybirdApiError(message, details);
 };
 
 export class EventsClient {
@@ -37,7 +81,7 @@ export class EventsClient {
 
   constructor(token: string, baseUrl?: string) {
     if (!token || token.trim().length === 0) {
-      throw new Error("Tinybird token must be provided.");
+      throw new TinybirdValidationError("Tinybird token must be provided.");
     }
 
     this.token = token;
@@ -57,21 +101,28 @@ export class EventsClient {
     }
     buildQuery(url, options?.query);
 
-    const response = await fetch(url.toString(), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-        "Content-Type": "application/json",
-        ...options?.headers
-      },
-      body: JSON.stringify(payload.data)
-    });
+    let response: Response;
+    try {
+      response = await fetch(url.toString(), {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${this.token}`,
+          "Content-Type": "application/json",
+          ...options?.headers
+        },
+        body: JSON.stringify(payload.data)
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown network error";
+      throw new TinybirdNetworkError(`Network error while calling Events API: ${message}`, {
+        cause: error
+      });
+    }
 
     const parsed = await parseJson(response);
 
     if (!response.ok) {
-      const body = parsed ? JSON.stringify(parsed) : "";
-      throw new Error(`Tinybird Events API error (${response.status}): ${body}`);
+      throw buildHttpError(response, parsed, "Tinybird Events API");
     }
 
     return parsed as EventsIngestResponse;
@@ -99,21 +150,28 @@ export class EventsClient {
       .map((payload) => JSON.stringify(payload.data))
       .join("\n")}\n`;
 
-    const response = await fetch(url.toString(), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-        "Content-Type": "application/x-ndjson",
-        ...options?.headers
-      },
-      body
-    });
+    let response: Response;
+    try {
+      response = await fetch(url.toString(), {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${this.token}`,
+          "Content-Type": "application/x-ndjson",
+          ...options?.headers
+        },
+        body
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown network error";
+      throw new TinybirdNetworkError(`Network error while calling Events API: ${message}`, {
+        cause: error
+      });
+    }
 
     const parsed = await parseJson(response);
 
     if (!response.ok) {
-      const bodyText = parsed ? JSON.stringify(parsed) : "";
-      throw new Error(`Tinybird Events API error (${response.status}): ${bodyText}`);
+      throw buildHttpError(response, parsed, "Tinybird Events API");
     }
 
     return parsed as EventsIngestResponse;

@@ -75,3 +75,28 @@ const csv = await client.endpoint("sales_summary").post(
   { format: "csv", body: { min_total: 100 } }
 );
 ```
+
+## Error handling
+
+```ts
+import {
+  TinybirdApiError,
+  TinybirdAuthError,
+  TinybirdNetworkError,
+  TinybirdValidationError
+} from "tinybird-typescript-sdk";
+
+try {
+  await client.endpoint("sales_summary").get();
+} catch (error) {
+  if (error instanceof TinybirdAuthError) {
+    console.error("Auth failed", error.status, error.requestId);
+  } else if (error instanceof TinybirdNetworkError) {
+    console.error("Network issue", error.cause);
+  } else if (error instanceof TinybirdApiError) {
+    console.error("API error", error.status, error.payload);
+  } else if (error instanceof TinybirdValidationError) {
+    console.error("Validation error", error.message);
+  }
+}
+```

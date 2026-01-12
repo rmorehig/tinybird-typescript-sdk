@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TinybirdClient } from "../client.js";
+import { TinybirdAuthError, TinybirdNetworkError } from "../errors/index.js";
 
 const createJsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -75,5 +76,29 @@ describe("EndpointClient", () => {
 
     const [url] = fetchMock.mock.calls[0] ?? [];
     expect(url).toContain("/v0/pipes/metrics.json?tag=core");
+  });
+
+  it("throws auth errors when token is rejected", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(createJsonResponse({ error: "invalid token" }, 403));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = new TinybirdClient({ token: "test-token" });
+
+    await expect(client.endpoint("analytics").get()).rejects.toBeInstanceOf(
+      TinybirdAuthError
+    );
+  });
+
+  it("wraps network errors when fetch fails", async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error("network down"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = new TinybirdClient({ token: "test-token" });
+
+    await expect(client.endpoint("analytics").get()).rejects.toBeInstanceOf(
+      TinybirdNetworkError
+    );
   });
 });

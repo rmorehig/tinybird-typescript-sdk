@@ -36,7 +36,7 @@ The SDK should be ergonomic for modern TypeScript/Node.js users, provide strong 
 ## User Stories
 ### [x] US-001: As a developer, I can send events to Tinybird with an API token and data payload.
 ### [x] US-002: As a developer, I can query a published endpoint with query parameters and receive JSON results.
-### [ ] US-003: As a developer, I can handle errors consistently (network errors, auth errors, API errors).
+### [x] US-003: As a developer, I can handle errors consistently (network errors, auth errors, API errors).
 ### [ ] US-004: As a developer, I can configure timeouts, retries, and base URLs.
 ### [ ] US-005: As a developer, I can use TypeScript types to ensure payloads and responses are correctly shaped.
 

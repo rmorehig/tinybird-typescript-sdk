@@ -4,6 +4,14 @@ import type {
   EndpointRequestOptions,
   EndpointResponseFormat
 } from "../types/endpoints.js";
+import {
+  TinybirdApiError,
+  TinybirdAuthError,
+  TinybirdNetworkError,
+  TinybirdValidationError,
+  getRequestId
+} from "../errors/index.js";
+import type { TinybirdErrorDetails } from "../errors/index.js";
 
 const DEFAULT_BASE_URL = "https://api.tinybird.co";
 
@@ -39,8 +47,44 @@ const parseResponse = async (
     return JSON.parse(text);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown JSON error";
-    throw new Error(`Failed to parse JSON response: ${message}`);
+    const requestId = getRequestId(response.headers);
+    const details: TinybirdErrorDetails & {
+      status: number;
+      payload: string;
+      cause: unknown;
+    } = {
+      status: response.status,
+      payload: text,
+      cause: error
+    };
+    if (requestId) {
+      details.requestId = requestId;
+    }
+    throw new TinybirdApiError(`Failed to parse JSON response: ${message}`, details);
   }
+};
+
+const buildHttpError = (
+  response: Response,
+  payload: unknown,
+  context: string
+): TinybirdApiError | TinybirdAuthError => {
+  const status = response.status;
+  const requestId = getRequestId(response.headers);
+  const message = `${context} error (${status}).`;
+  const details: { status: number; payload?: unknown; requestId?: string } = {
+    status
+  };
+  if (payload !== undefined) {
+    details.payload = payload;
+  }
+  if (requestId) {
+    details.requestId = requestId;
+  }
+  if (status === 401 || status === 403) {
+    return new TinybirdAuthError(`${context} authentication failed (${status}).`, details);
+  }
+  return new TinybirdApiError(message, details);
 };
 
 export class EndpointClient {
@@ -50,11 +94,11 @@ export class EndpointClient {
 
   constructor(token: string, name: string, baseUrl?: string) {
     if (!token || token.trim().length === 0) {
-      throw new Error("Tinybird token must be provided.");
+      throw new TinybirdValidationError("Tinybird token must be provided.");
     }
 
     if (!name || name.trim().length === 0) {
-      throw new Error("Endpoint name must be a non-empty string.");
+      throw new TinybirdValidationError("Endpoint name must be a non-empty string.");
     }
 
     this.token = token;
@@ -70,19 +114,27 @@ export class EndpointClient {
     const url = new URL(resolveEndpointPath(this.name, format), this.baseUrl);
     buildQuery(url, query ?? options?.query);
 
-    const response = await fetch(url.toString(), {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-        ...options?.headers
-      }
-    });
+    let response: Response;
+    try {
+      response = await fetch(url.toString(), {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${this.token}`,
+          ...options?.headers
+        }
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown network error";
+      throw new TinybirdNetworkError(
+        `Network error while calling Tinybird Endpoint API: ${message}`,
+        { cause: error }
+      );
+    }
 
     const parsed = await parseResponse(response, format);
 
     if (!response.ok) {
-      const body = parsed ? JSON.stringify(parsed) : "";
-      throw new Error(`Tinybird Endpoint API error (${response.status}): ${body}`);
+      throw buildHttpError(response, parsed, "Tinybird Endpoint API");
     }
 
     return parsed as TResponse;
@@ -101,21 +153,29 @@ export class EndpointClient {
     const resolvedBody =
       body === undefined ? null : bodyIsJson ? JSON.stringify(body) : body;
 
-    const response = await fetch(url.toString(), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-        ...(bodyIsJson ? { "Content-Type": "application/json" } : {}),
-        ...headers
-      },
-      body: resolvedBody
-    });
+    let response: Response;
+    try {
+      response = await fetch(url.toString(), {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${this.token}`,
+          ...(bodyIsJson ? { "Content-Type": "application/json" } : {}),
+          ...headers
+        },
+        body: resolvedBody
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown network error";
+      throw new TinybirdNetworkError(
+        `Network error while calling Tinybird Endpoint API: ${message}`,
+        { cause: error }
+      );
+    }
 
     const parsed = await parseResponse(response, format);
 
     if (!response.ok) {
-      const bodyText = parsed ? JSON.stringify(parsed) : "";
-      throw new Error(`Tinybird Endpoint API error (${response.status}): ${bodyText}`);
+      throw buildHttpError(response, parsed, "Tinybird Endpoint API");
     }
 
     return parsed as TResponse;

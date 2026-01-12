@@ -35,15 +35,15 @@
   - Verification: `npm run lint`
 
 ### US-003: As a developer, I can handle errors consistently (network errors, auth errors, API errors).
-- [ ] Define standardized error classes with metadata
+- [x] Define standardized error classes with metadata
   - Scope: add `src/errors` module with `TinybirdError` and subclasses for network/auth/api/validation
   - Acceptance: errors include HTTP status, request id, and payload when available
   - Verification: `npm run test`
-- [ ] Integrate error handling into HTTP layer and feature clients
+- [x] Integrate error handling into HTTP layer and feature clients
   - Scope: update core request helper to map fetch errors and non-2xx responses to error classes
   - Acceptance: events and endpoints surface consistent error types for failure cases
   - Verification: `npm run test`
-- [ ] Add error handling documentation and examples
+- [x] Add error handling documentation and examples
   - Scope: add error handling examples in `README.md` or `docs/errors.md`
   - Acceptance: docs show catching specific error subclasses and accessing metadata
   - Verification: `npm run lint`
