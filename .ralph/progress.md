@@ -119,3 +119,46 @@ Run summary: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-202601
   - Useful context
     - Activity logging uses .agents/ralph/log-activity.sh when ralph helper is missing.
 ---
+## [2026-01-12 22:41:22] - US-003: As a developer, I can handle errors consistently (network errors, auth errors, API errors).
+Thread: 
+Run: 20260112-223516-36626 (iteration 1)
+Run log: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-223516-36626-iter-1.log
+Run summary: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-223516-36626-iter-1.md
+- Guardrails reviewed: yes
+- No-commit run: false
+- Commit: 112ccf5 feat(errors): add consistent error handling
+- Post-commit status: clean
+- Verification:
+  - Command: npm run test -> PASS
+  - Command: npm run lint -> PASS
+- Files changed:
+  - .agents/tasks/prd.md
+  - .ralph/.tmp/prompt-20260112-223516-36626-1.md
+  - .ralph/.tmp/story-20260112-222732-14523-1.json
+  - .ralph/.tmp/story-20260112-222732-14523-1.md
+  - .ralph/.tmp/story-20260112-223516-36626-1.json
+  - .ralph/.tmp/story-20260112-223516-36626-1.md
+  - .ralph/IMPLEMENTATION_PLAN.md
+  - .ralph/activity.log
+  - .ralph/errors.log
+  - .ralph/runs/run-20260112-222732-14523-iter-1.md
+  - README.md
+  - src/endpoints/client.test.ts
+  - src/endpoints/client.ts
+  - src/errors/index.ts
+  - src/events/client.test.ts
+  - src/events/client.ts
+  - src/events/validation.ts
+  - src/index.ts
+- What was implemented
+  - Added Tinybird error classes with status/request id/payload metadata
+  - Integrated error handling into events/endpoints with network/auth/api mapping
+  - Documented error handling and added tests for failure cases
+- **Learnings for future iterations:**
+  - Patterns discovered
+    - Use helper to avoid assigning undefined with exactOptionalPropertyTypes.
+  - Gotchas encountered
+    - Parse errors should surface as TinybirdApiError with raw payload context.
+  - Useful context
+    - Tinybird request IDs can be read from response headers when available.
+---
