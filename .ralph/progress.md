@@ -5,3 +5,48 @@ Started: Mon Jan 12 22:13:13 CET 2026
 - (add reusable patterns here)
 
 ---
+## [2026-01-12 22:22:40] - US-001: As a developer, I can send events to Tinybird with an API token and data payload.
+Thread: 
+Run: 20260112-221553-83261 (iteration 1)
+Run log: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-221553-83261-iter-1.log
+Run summary: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-221553-83261-iter-1.md
+- Guardrails reviewed: yes
+- No-commit run: false
+- Commit: 4a294b7 feat(events): add events ingestion client
+- Post-commit status: clean
+- Verification:
+  - Command: npm run test -> PASS
+  - Command: npm run lint -> PASS
+- Files changed:
+  - .agents/tasks/prd.md
+  - .gitignore
+  - .ralph/IMPLEMENTATION_PLAN.md
+  - .ralph/activity.log
+  - .ralph/errors.log
+  - .ralph/progress.md
+  - .ralph/.tmp/prompt-20260112-221553-83261-1.md
+  - .ralph/.tmp/story-20260112-221553-83261-1.json
+  - .ralph/.tmp/story-20260112-221553-83261-1.md
+  - README.md
+  - package-lock.json
+  - package.json
+  - src/client.ts
+  - src/events/client.test.ts
+  - src/events/client.ts
+  - src/events/validation.ts
+  - src/index.ts
+  - src/types/client.ts
+  - src/types/events.ts
+  - tsconfig.json
+  - vitest.config.ts
+- What was implemented
+  - Tinybird events client with send/sendBatch, validation, and docs
+  - Tests and minimal tooling to run lint/test
+- **Learnings for future iterations:**
+  - Patterns discovered
+    - Use NDJSON with trailing newline for batch ingestion.
+  - Gotchas encountered
+    - NodeNext + noUncheckedIndexedAccess requires guarding array access.
+  - Useful context
+    - Events API uses /v0/events?name=<datasource> with JSON/NDJSON bodies.
+---
