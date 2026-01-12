@@ -76,3 +76,46 @@ Run summary: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-202601
   - Useful context
     - None.
 ---
+## [2026-01-12 22:32:06] - US-002: As a developer, I can query a published endpoint with query parameters and receive JSON results.
+Thread: 
+Run: 20260112-222732-14523 (iteration 1)
+Run log: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-222732-14523-iter-1.log
+Run summary: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-222732-14523-iter-1.md
+- Guardrails reviewed: yes
+- No-commit run: false
+- Commit: 20e7f80 feat(endpoints): add endpoint querying support
+- Post-commit status: clean
+- Verification:
+  - Command: npm run test -> PASS
+  - Command: npm run lint -> PASS
+- Files changed:
+  - .agents/tasks/prd.md
+  - .ralph/.tmp/prompt-20260112-222732-14523-1.md
+  - .ralph/.tmp/story-20260112-221553-83261-1.json
+  - .ralph/.tmp/story-20260112-221553-83261-1.md
+  - .ralph/.tmp/story-20260112-222732-14523-1.json
+  - .ralph/.tmp/story-20260112-222732-14523-1.md
+  - .ralph/IMPLEMENTATION_PLAN.md
+  - .ralph/activity.log
+  - .ralph/errors.log
+  - .ralph/guardrails.md
+  - .ralph/runs/run-20260112-221553-83261-iter-1.md
+  - README.md
+  - src/client.ts
+  - src/endpoints/client.test.ts
+  - src/endpoints/client.ts
+  - src/index.ts
+  - src/types/endpoints.ts
+- What was implemented
+  - Added endpoint client with GET/POST, query serialization, and format parsing
+  - Added endpoint types, tests, and TinybirdClient endpoint builder
+  - Documented endpoint querying in README
+  - Added guardrail guidance for missing ralph helper logging
+- **Learnings for future iterations:**
+  - Patterns discovered
+    - Endpoint formats map to .json/.csv suffixes in URL builder.
+  - Gotchas encountered
+    - exactOptionalPropertyTypes requires avoiding optional undefined assignment.
+  - Useful context
+    - Activity logging uses .agents/ralph/log-activity.sh when ralph helper is missing.
+---
