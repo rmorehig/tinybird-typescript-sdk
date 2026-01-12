@@ -50,3 +50,29 @@ Run summary: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-202601
   - Useful context
     - Events API uses /v0/events?name=<datasource> with JSON/NDJSON bodies.
 ---
+## [2026-01-12 22:25:17] - US-001: As a developer, I can send events to Tinybird with an API token and data payload.
+Thread: 
+Run: 20260112-221553-83261 (iteration 1)
+Run log: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-221553-83261-iter-1.log
+Run summary: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-221553-83261-iter-1.md
+- Guardrails reviewed: yes
+- No-commit run: false
+- Commit: 63e51ed docs(agents): add setup and test notes
+- Post-commit status: clean
+- Verification:
+  - Command: npm run test -> PASS
+  - Command: npm run lint -> PASS
+- Files changed:
+  - .ralph/activity.log
+  - .ralph/progress.md
+  - AGENTS.md
+- What was implemented
+  - Added operational setup and verification notes
+- **Learnings for future iterations:**
+  - Patterns discovered
+    - Keep AGENTS.md operational-only for local commands.
+  - Gotchas encountered
+    - None.
+  - Useful context
+    - None.
+---
