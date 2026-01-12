@@ -203,3 +203,38 @@ Run summary: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-202601
   - Keep retry backoffs tiny in tests to avoid slow runs.
   - Default timeouts should be documented alongside disable behavior.
 ---
+## [2026-01-12 22:55:35] - US-005: As a developer, I can use TypeScript types to ensure payloads and responses are correctly shaped.
+Thread: 
+Run: 20260112-223516-36626 (iteration 3)
+Run log: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-223516-36626-iter-3.log
+Run summary: /Users/rafa/tinybird/tinybird-typescript-sdk/.ralph/runs/run-20260112-223516-36626-iter-3.md
+- Guardrails reviewed: yes
+- No-commit run: false
+- Commit: 0b8026f feat(types): add typed events and build output
+- Post-commit status: clean
+- Verification:
+  - Command: npm run build -> PASS
+  - Command: npm run test -> PASS
+  - Command: npm run lint -> PASS
+- Files changed:
+  - .agents/tasks/prd.md
+  - .ralph/.tmp/prompt-20260112-223516-36626-3.md
+  - .ralph/.tmp/story-20260112-223516-36626-2.json
+  - .ralph/.tmp/story-20260112-223516-36626-2.md
+  - .ralph/.tmp/story-20260112-223516-36626-3.json
+  - .ralph/.tmp/story-20260112-223516-36626-3.md
+  - .ralph/IMPLEMENTATION_PLAN.md
+  - .ralph/activity.log
+  - .ralph/errors.log
+  - .ralph/runs/run-20260112-223516-36626-iter-2.md
+  - README.md
+  - package.json
+  - src/events/client.ts
+  - src/events/validation.ts
+  - src/types/events.ts
+- What was implemented
+  - Added generic event payload typing, updated docs with type-safe examples, and configured build/engine metadata for type output.
+- **Learnings for future iterations:**
+  - Keep package metadata aligned with emitted build outputs.
+  - Type-safe usage examples help validate the public API.
+---
