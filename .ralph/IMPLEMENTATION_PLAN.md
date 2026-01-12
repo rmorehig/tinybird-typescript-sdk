@@ -64,15 +64,15 @@
   - Notes: defaults set to `https://api.tinybird.co`, 10s timeout, and no retries; retries apply to 408/429/5xx.
 
 ### US-005: As a developer, I can use TypeScript types to ensure payloads and responses are correctly shaped.
-- [ ] Establish TypeScript-first package scaffolding and build outputs
+- [x] Establish TypeScript-first package scaffolding and build outputs
   - Scope: add `package.json`, `tsconfig.json`, and build scripts to emit `.d.ts`
   - Acceptance: package builds with types emitted and Node.js LTS range declared
   - Verification: `npm run build`
-- [ ] Add generics for endpoint responses and strong typing for ingestion
+- [x] Add generics for endpoint responses and strong typing for ingestion
   - Scope: update endpoint and events APIs to accept generics and typed payload/response models
   - Acceptance: consumers can specify response types for endpoints; event payload types are enforced
   - Verification: `npm run test`
-- [ ] Add type-focused documentation and examples
+- [x] Add type-focused documentation and examples
   - Scope: include typed usage snippets in docs with generic endpoint responses
   - Acceptance: docs demonstrate type-safe endpoint querying and ingestion payloads
   - Verification: `npm run lint`

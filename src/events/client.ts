@@ -1,4 +1,9 @@
-import type { EventPayload, EventSendOptions, EventsIngestResponse } from "../types/events.js";
+import type {
+  EventData,
+  EventPayload,
+  EventSendOptions,
+  EventsIngestResponse
+} from "../types/events.js";
 import type { TinybirdRetryOptions } from "../types/client.js";
 import {
   TinybirdApiError,
@@ -124,8 +129,8 @@ export class EventsClient {
     this.fetch = options.fetch;
   }
 
-  async send(
-    payload: EventPayload,
+  async send<TData extends EventData = EventData>(
+    payload: EventPayload<TData>,
     options?: EventSendOptions
   ): Promise<EventsIngestResponse> {
     assertEventPayload(payload);
@@ -171,8 +176,8 @@ export class EventsClient {
     return parsed as EventsIngestResponse;
   }
 
-  async sendBatch(
-    payloads: EventPayload[],
+  async sendBatch<TData extends EventData = EventData>(
+    payloads: Array<EventPayload<TData>>,
     options?: EventSendOptions
   ): Promise<EventsIngestResponse> {
     assertEventBatch(payloads);

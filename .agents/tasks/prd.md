@@ -38,7 +38,10 @@ The SDK should be ergonomic for modern TypeScript/Node.js users, provide strong 
 ### [x] US-002: As a developer, I can query a published endpoint with query parameters and receive JSON results.
 ### [x] US-003: As a developer, I can handle errors consistently (network errors, auth errors, API errors).
 ### [x] US-004: As a developer, I can configure timeouts, retries, and base URLs.
-### [ ] US-005: As a developer, I can use TypeScript types to ensure payloads and responses are correctly shaped.
+### [x] US-005: As a developer, I can use TypeScript types to ensure payloads and responses are correctly shaped.
+- [x] SDK builds with emitted type declarations and declares a Node.js LTS range.
+- [x] Endpoint and ingestion APIs expose generics for typed payloads and responses.
+- [x] Documentation includes type-safe ingestion and endpoint query examples.
 
 ## Functional Requirements
 

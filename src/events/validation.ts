@@ -4,7 +4,9 @@ import type { EventPayload } from "../types/events.js";
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-export const assertEventPayload = (payload: EventPayload): void => {
+export const assertEventPayload = <TData extends Record<string, unknown>>(
+  payload: EventPayload<TData>
+): void => {
   if (typeof payload.event !== "string" || payload.event.trim().length === 0) {
     throw new TinybirdValidationError("Event name must be a non-empty string.");
   }
@@ -14,7 +16,9 @@ export const assertEventPayload = (payload: EventPayload): void => {
   }
 };
 
-export const assertEventBatch = (payloads: EventPayload[]): void => {
+export const assertEventBatch = <TData extends Record<string, unknown>>(
+  payloads: Array<EventPayload<TData>>
+): void => {
   if (!Array.isArray(payloads) || payloads.length === 0) {
     throw new TinybirdValidationError("Event batch must be a non-empty array.");
   }

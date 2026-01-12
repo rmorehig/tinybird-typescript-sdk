@@ -18,6 +18,25 @@ await client.events.send({
 });
 ```
 
+## Type-safe event payloads
+
+```ts
+type PageViewEvent = {
+  url: string;
+  user_id: string;
+  referrer?: string;
+};
+
+await client.events.send<PageViewEvent>({
+  event: "page_views",
+  data: {
+    url: "/",
+    user_id: "123",
+    referrer: "newsletter"
+  }
+});
+```
+
 ## Send a batch of events
 
 ```ts
@@ -65,6 +84,15 @@ const client = new TinybirdClient({
 const result = await client
   .endpoint("sales_summary")
   .get<{ data: Array<{ total: number }> }>({ date: "2024-01-01" });
+
+type SalesSummaryResponse = {
+  data: Array<{ total: number }>;
+  meta?: { rows: number };
+};
+
+const typedResult = await client
+  .endpoint("sales_summary")
+  .get<SalesSummaryResponse>({ date: "2024-01-01" });
 ```
 
 ## Query with POST and custom format

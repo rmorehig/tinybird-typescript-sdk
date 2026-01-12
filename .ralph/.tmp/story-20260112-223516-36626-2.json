@@ -1,7 +1,7 @@
 {
   "ok": true,
   "total": 5,
-  "remaining": 2,
-  "id": "US-004",
-  "title": "As a developer, I can configure timeouts, retries, and base URLs."
+  "remaining": 1,
+  "id": "US-005",
+  "title": "As a developer, I can use TypeScript types to ensure payloads and responses are correctly shaped."
 }
