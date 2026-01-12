@@ -7,15 +7,15 @@
 
 ## Tasks
 ### US-001: As a developer, I can send events to Tinybird with an API token and data payload.
-- [ ] Define Events API request/response models and event payload validation helpers
+- [x] Define Events API request/response models and event payload validation helpers
   - Scope: add types and validation utilities in new `src/events` and `src/types` modules
   - Acceptance: events payload types cover single and batch sends; validation rejects malformed payloads before request
   - Verification: `npm run test`
-- [ ] Implement events client with single and batch send APIs
+- [x] Implement events client with single and batch send APIs
   - Scope: create `src/events/client.ts` and wire into main client; include batching behavior and metadata support
   - Acceptance: `client.events.send` and `client.events.sendBatch` call the Events API with auth, returning typed responses
   - Verification: `npm run test`
-- [ ] Add ingestion-focused documentation and example usage
+- [x] Add ingestion-focused documentation and example usage
   - Scope: add quickstart and ingestion examples in `README.md` or `docs/ingestion.md`
   - Acceptance: docs show event send and batch send with token configuration
   - Verification: `npm run lint`

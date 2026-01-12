@@ -1,0 +1,14 @@
+{
+  "name": "tinybird-typescript-sdk",
+  "version": "0.0.0",
+  "description": "Tinybird TypeScript SDK",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5",
+    "vitest": "^1.6.0"
+  }
+}

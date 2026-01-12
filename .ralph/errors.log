@@ -2,3 +2,5 @@
 
 > Failures and repeated issues. Use this to add guardrails.
 
+
+- 2026-01-12: Missing helper /Users/rafa/tinybird/tinybird-typescript-sdk/ralph; used .agents/ralph/log-activity.sh instead.
