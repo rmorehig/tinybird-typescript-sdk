@@ -1,7 +1,0 @@
-{
-  "ok": true,
-  "total": 5,
-  "remaining": 4,
-  "id": "US-002",
-  "title": "As a developer, I can query a published endpoint with query parameters and receive JSON results."
-}

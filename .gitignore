@@ -1,5 +1,6 @@
 node_modules/
 dist/
 *.log
-.codex/
-.agents/ralph/
+.codex/skills/*
+.agents/ralph/*
+tmp/
